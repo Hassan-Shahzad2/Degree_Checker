@@ -1,148 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BlockDegree — Blockchain Degree Attestation System</title>
-  <link rel="stylesheet" href="styles.css" />
-  <style>
-    body { display:flex; align-items:center; justify-content:center; min-height:100vh;
-      background: radial-gradient(ellipse at 20% 50%, rgba(0,229,255,.04) 0%, transparent 50%),
-                  radial-gradient(ellipse at 80% 20%, rgba(124,58,237,.05) 0%, transparent 50%), var(--bg); }
-    body.light { background: var(--bg); }
-    .home { text-align:center; max-width:680px; padding:32px 16px; width:100%; }
-    .logo-icon-big {
-      width: 70px; height: 70px; border-radius: 18px; margin: 0 auto 14px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      display: flex; align-items: center; justify-content: center; font-size: 34px;
-      box-shadow: 0 0 36px rgba(0,229,255,.25);
-    }
-    .logo-tag { display:inline-block; background:rgba(0,229,255,.08); border:1px solid rgba(0,229,255,.2); border-radius:20px; padding:3px 12px; font-size:11px; font-family:var(--font-mono); color:var(--accent); letter-spacing:.08em; margin-bottom:10px; }
-    body.light .logo-tag { background:rgba(2,132,199,.08); border-color:rgba(2,132,199,.25); }
-    h1 { font-family:var(--font-mono); font-size:clamp(22px,5vw,32px); color:var(--text); margin-bottom:7px; }
-    h1 span { color:var(--accent); }
-    .subtitle { color:var(--muted); font-size:14px; margin-bottom:8px; line-height:1.6; }
-    .uni-tag { display:inline-block; color:var(--text2); font-size:12px; margin-bottom:28px; }
-    .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
-    @media(max-width:600px){ .cards { grid-template-columns:1fr; } }
-    .entry-card {
-      background:var(--surface); border:1px solid var(--border); border-radius:12px;
-      padding:22px 14px; cursor:pointer; text-decoration:none; color:var(--text);
-      transition:border-color .2s,transform .2s,box-shadow .2s; display:block;
-    }
-    .entry-card:hover { border-color:var(--accent); transform:translateY(-3px); box-shadow:0 8px 28px rgba(0,229,255,.1); }
-    .entry-card .icon { font-size:30px; margin-bottom:9px; }
-    .entry-card h3 { font-size:14px; font-weight:600; margin-bottom:5px; }
-    .entry-card p { font-size:12px; color:var(--muted); line-height:1.5; }
-    .entry-card .role-badge { display:inline-block; margin-top:9px; }
-    .chain-bar {
-      display:flex; align-items:center; justify-content:center; gap:0;
-      background:var(--surface); border:1px solid var(--border); border-radius:10px;
-      padding:12px 16px; font-family:var(--font-mono); font-size:11px; color:var(--muted);
-      overflow-x:auto; flex-wrap:wrap; gap:8px;
-    }
-    .chain-stat { text-align:center; padding:4px 12px; }
-    .chain-stat .cv { font-size:15px; font-weight:700; color:var(--accent); font-family:var(--font-mono); }
-    .chain-divider { width:1px; height:28px; background:var(--border); flex-shrink:0; }
-    @media(max-width:480px){ .chain-divider { display:none; } .chain-stat { min-width:80px; } }
-    .iqra-badge { margin-top:16px; font-size:11px; color:var(--muted); }
-    /* theme btn on landing */
-    .landing-theme { position:fixed; top:14px; right:14px; }
-  </style>
-
-  <!-- BlockDegree: Theme + Sidebar (inline — works on any server) -->
-  <script>
-    (function(){
-      try {
-        var t = localStorage.getItem('bd-theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', t);
-      } catch(e) {}
-    })();
-
-    function toggleTheme() {
-      var html = document.documentElement;
-      var next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      html.setAttribute('data-theme', next);
-      try { localStorage.setItem('bd-theme', next); } catch(e) {}
-      _updateThemeBtn();
-    }
-    function _updateThemeBtn() {
-      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      document.querySelectorAll('.theme-toggle').forEach(function(btn) {
-        var icon  = btn.querySelector('.theme-icon');
-        var label = btn.querySelector('.theme-label');
-        if (icon)  icon.textContent  = isLight ? '🌙' : '☀️';
-        if (label) label.textContent = isLight ? 'Dark' : 'Light';
-      });
-    }
-    function openSidebar() {
-      var sb = document.getElementById('sidebar');
-      var ov = document.getElementById('sidebarOverlay');
-      if (sb) sb.classList.add('open');
-      if (ov) ov.classList.add('show');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeSidebar() {
-      var sb = document.getElementById('sidebar');
-      var ov = document.getElementById('sidebarOverlay');
-      if (sb) sb.classList.remove('open');
-      if (ov) ov.classList.remove('show');
-      document.body.style.overflow = '';
-    }
-    document.addEventListener('DOMContentLoaded', function() {
-      _updateThemeBtn();
-      document.querySelectorAll('.nav-item').forEach(function(el) {
-        el.addEventListener('click', function() {
-          if (window.innerWidth <= 768) closeSidebar();
-        });
-      });
-    });
-  </script>
-</head>
-<body>
-  <button class="theme-toggle landing-theme" onclick="toggleTheme()">
-    <span class="theme-icon">☀️</span><span class="theme-label">Light</span>
-  </button>
-  <div class="home">
-    <div class="logo-icon-big">⛓️</div>
-    <div class="logo-tag">BLOCKCHAIN SECURITY · CCP PROJECT</div>
-    <h1>Block<span>Degree</span></h1>
-    <p class="subtitle">A secure, tamper-proof Degree Attestation System built on a Private Blockchain.<br>Universities issue digital credentials — Employers verify instantly, without intermediaries.</p>
-    <p class="uni-tag">🏛️ Iqra University · Faculty of Engineering Sciences and Technology · BSCS/CB</p>
-
-    <div class="cards">
-      <a class="entry-card" href="user-dashboard.html">
-        <div class="icon">🎓</div>
-        <h3>Student Portal</h3>
-        <p>View your blockchain degrees, share credentials with employers</p>
-        <div class="role-badge badge badge-blue">Student Role</div>
-      </a>
-      <a class="entry-card" href="employer-dashboard.html">
-        <div class="icon">🏢</div>
-        <h3>Employer Portal</h3>
-        <p>Verify degree authenticity instantly against blockchain records</p>
-        <div class="role-badge badge badge-green">Employer Role</div>
-      </a>
-      <a class="entry-card" href="admin-dashboard.html">
-        <div class="icon">🛡️</div>
-        <h3>Super Admin <span style="font-size:12px">🔒</span></h3>
-        <p>Full system control: users, degrees, fraud, reports, settings</p>
-        <div class="role-badge badge badge-red">Password Protected</div>
-      </a>
-    </div>
-
-    <div class="chain-bar">
-      <div class="chain-stat"><div class="cv">● Online</div><div>Network</div></div>
-      <div class="chain-divider"></div>
-      <div class="chain-stat"><div class="cv">18,204</div><div>Block Height</div></div>
-      <div class="chain-divider"></div>
-      <div class="chain-stat"><div class="cv">4/4</div><div>Peers</div></div>
-      <div class="chain-divider"></div>
-      <div class="chain-stat"><div class="cv">3</div><div>Contracts</div></div>
-      <div class="chain-divider"></div>
-      <div class="chain-stat"><div class="cv">99.9%</div><div>Uptime</div></div>
-    </div>
-    <div class="iqra-badge">Muhammad Hassan Shahzad · STU001 · 68597 · Blockchain Security CCP</div>
-  </div>
-</body>
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlockDegree — Blockchain Degree Attestation</title>
+    <meta name="description" content="Tamper-proof degree attestation on a private blockchain. Universities issue, employers verify instantly." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓️</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem("bd-theme") || "dark"; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
